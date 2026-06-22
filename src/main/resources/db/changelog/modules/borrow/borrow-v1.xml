@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.6.xsd">
+
+    <changeSet id="20260615-create-table-borrow-record" author="thanh">
+        <createTable tableName="borrow_record">
+            <column name="id" type="uuid">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="user_id" type="uuid">
+                <constraints nullable="false"/>
+            </column>
+            <column name="book_item_id" type="uuid">
+                <constraints nullable="false"
+                             foreignKeyName="fk_borrow_record_book_item"
+                             referencedTableName="book_items"
+                             referencedColumnNames="id"/>
+            </column>
+            <column name="borrowed_at" type="timestamp"/>
+            <column name="due_date" type="timestamp"/>
+            <column name="return_date" type="timestamp"/>
+            <column name="renewal_count" type="int" defaultValueNumeric="0"/>
+            <column name="status" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="timestamp">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="timestamp"/>
+            <column name="updated_by" type="varchar(255)"/>
+            <column name="is_deleted" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex tableName="borrow_record" indexName="idx_borrow_record_user">
+            <column name="user_id"/>
+        </createIndex>
+        <createIndex tableName="borrow_record" indexName="idx_borrow_record_status">
+            <column name="status"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="20260615-002-create-table-fine-record" author="thanh">
+        <createTable tableName="fine_record">
+            <column name="id" type="uuid">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="borrow_record_id" type="uuid">
+                <constraints nullable="false"
+                             foreignKeyName="fk_fine_record_borrow_record"
+                             referencedTableName="borrow_record"
+                             referencedColumnNames="id"/>
+            </column>
+            <column name="user_id" type="uuid">
+                <constraints nullable="false"/>
+            </column>
+            <column name="amount" type="numeric(15, 0)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="payment_date" type="timestamp"/>
+
+            <column name="created_at" type="timestamp">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="timestamp"/>
+            <column name="updated_by" type="varchar(255)"/>
+            <column name="is_deleted" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createIndex tableName="fine_record" indexName="idx_fine_record_user">
+            <column name="user_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

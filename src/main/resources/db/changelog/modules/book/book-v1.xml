@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.6.xsd">
+
+    <changeSet id="20260528-create_publishers_table" author="thanh">
+        <createTable tableName="publishers">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true"/>
+            </column>
+            <column name="name" type="VARCHAR(255)"/>
+            <column name="description" type="TEXT"/>
+            <column name="created_at" type="TIMESTAMP"
+                    defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="VARCHAR(255)" defaultValue="SYSTEM">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP"
+                    defaultValueComputed="CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP"/>
+            <column name="updated_by" type="VARCHAR(255)"/>
+            <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="20260528-create_authors_table" author="thanh">
+        <createTable tableName="authors">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true"/>
+            </column>
+            <column name="name" type="VARCHAR(255)"/>
+            <column name="short_description" type="VARCHAR(255)"/>
+            <column name="bio" type="TEXT"/>
+            <column name="created_at" type="TIMESTAMP"
+                    defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="VARCHAR(255)" defaultValue="SYSTEM">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP"
+                    defaultValueComputed="CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP"/>
+            <column name="updated_by" type="VARCHAR(255)"/>
+            <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="20260528-create_categories_table" author="thanh">
+        <createTable tableName="categories">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true"/>
+            </column>
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP"
+                    defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="VARCHAR(255)" defaultValue="SYSTEM">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP"
+                    defaultValueComputed="CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP"/>
+            <column name="updated_by" type="VARCHAR(255)"/>
+            <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="20260528-create_books_table" author="thanh">
+        <createTable tableName="books">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true"/>
+            </column>
+            <column name="google_book_id" type="VARCHAR(20)"/>
+            <column name="isbn" type="VARCHAR(20)"/>
+            <column name="title" type="VARCHAR(500)"/>
+            <column name="cover_url" type="VARCHAR(255)"/>
+            <column name="publisher_id" type="UUID">
+                <constraints nullable="false"
+                             foreignKeyName="fk_publisher_id"
+                             referencedTableName="publishers"
+                             referencedColumnNames="id"/>
+            </column>
+            <column name="page_count" type="INTEGER"/>
+            <column name="print_type" type="VARCHAR(50)"/>
+            <column name="language" type="VARCHAR(10)"/>
+            <column name="publish_date" type="VARCHAR(20)"/>
+            <column name="description" type="TEXT"/>
+            <column name="created_at" type="TIMESTAMP"
+                    defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="VARCHAR(255)" defaultValue="SYSTEM">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP"
+                    defaultValueComputed="CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP"/>
+            <column name="updated_by" type="VARCHAR(255)"/>
+            <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="20260528-create_book_items_table" author="thanh">
+        <createTable tableName="book_items">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true"/>
+            </column>
+            <column name="book_id" type="UUID">
+                <constraints nullable="false"
+                             foreignKeyName="fk_book_id"
+                             referencedTableName="books"
+                             referencedColumnNames="id"/>
+            </column>
+            <column name="barcode" type="VARCHAR(50)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="status" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP"
+                    defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="VARCHAR(255)" defaultValue="SYSTEM">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP"
+                    defaultValueComputed="CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP"/>
+            <column name="updated_by" type="VARCHAR(255)"/>
+            <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="20260528-create_books_authors_table" author="thanh">
+        <createTable tableName="books_authors">
+        <column name="book_id" type="UUID">
+            <constraints nullable="false"
+                         foreignKeyName="fk_book_id"
+                         referencedTableName="books"
+                         referencedColumnNames="id"
+                         deleteCascade="true"/>
+        </column>
+        <column name="author_id" type="UUID">
+            <constraints nullable="false"
+                         foreignKeyName="fk_author_id"
+                         referencedTableName="authors"
+                         referencedColumnNames="id"
+                         deleteCascade="true"/>
+        </column>
+        </createTable>
+        <addPrimaryKey tableName="books_authors"
+                       columnNames="book_id, author_id"
+                       constraintName="pk_book_author"/>
+        <createIndex indexName="idx_books_authors_author_id" tableName="books_authors">
+            <column name="author_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="20260528-create_books_categories_table" author="thanh">
+        <createTable tableName="books_categories">
+            <column name="book_id" type="UUID">
+                <constraints nullable="false"
+                             foreignKeyName="fk_book_id"
+                             referencedTableName="books"
+                             referencedColumnNames="id"
+                             deleteCascade="true"/>
+            </column>
+            <column name="category_id" type="UUID">
+                <constraints nullable="false"
+                             foreignKeyName="fk_category_id"
+                             referencedTableName="categories"
+                             referencedColumnNames="id"
+                             deleteCascade="true"/>
+            </column>
+        </createTable>
+        <addPrimaryKey tableName="books_categories"
+                       columnNames="book_id, category_id"
+                       constraintName="pk_book_category"/>
+        <createIndex indexName="idx_books_categories_category_id" tableName="books_categories">
+            <column name="category_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="20260611-create-book-barcode-sequence" author="thanh">
+        <createSequence sequenceName="book_barcode_sequence"
+                        startValue="1"
+                        incrementBy="1" />
+    </changeSet>
+
+</databaseChangeLog>

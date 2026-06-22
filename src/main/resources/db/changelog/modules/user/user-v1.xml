@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.6.xsd">
+
+   <changeSet id="20260512-create_users_table" author="thanh">
+       <createTable tableName="users">
+           <column name="id" type="UUID">
+               <constraints primaryKey="true"/>
+           </column>
+           <column name="library_card_number" type="varchar(20)">
+               <constraints nullable="false" unique="true"/>
+           </column>
+           <column name="username" type="VARCHAR(255)">
+               <constraints nullable="false" unique="true"/>
+           </column>
+           <column name="email" type="VARCHAR(255)">
+               <constraints nullable="false" unique="true"/>
+           </column>
+           <column name="password" type="VARCHAR(255)">
+               <constraints nullable="false"/>
+           </column>
+           <column name="full_name" type="VARCHAR(255)">
+               <constraints nullable="false"/>
+           </column>
+           <column name="phone_number" type="VARCHAR(20)">
+               <constraints nullable="false" unique="true"/>
+           </column>
+           <column name="identity_number" type="VARCHAR(255)">
+               <constraints nullable="false" unique="true"/>
+           </column>
+           <column name="date_of_birth" type="DATE"/>
+           <column name="address" type="TEXT"/>
+           <column name="created_at" type="TIMESTAMP"
+                   defaultValueComputed="CURRENT_TIMESTAMP">
+               <constraints nullable="false"/>
+           </column>
+           <column name="created_by" type="VARCHAR(255)" defaultValue="SYSTEM">
+               <constraints nullable="false"/>
+           </column>
+           <column name="updated_at" type="TIMESTAMP"
+                   defaultValueComputed="CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP"/>
+           <column name="updated_by" type="VARCHAR(255)"/>
+           <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false">
+               <constraints nullable="false"/>
+           </column>
+       </createTable>
+   </changeSet>
+    
+    <changeSet id="20260512-create_roles_table" author="thanh">
+        <createTable tableName="roles">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true"/>
+            </column>
+            <column name="code" type="VARCHAR(50)">
+                <constraints unique="true" nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(100)">
+                <constraints unique="true" nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP"
+                    defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="VARCHAR(255)" defaultValue="SYSTEM">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP"
+                    defaultValueComputed="CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP"/>
+            <column name="updated_by" type="VARCHAR(255)"/>
+            <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="20260512-create_permissions_table" author="thanh">
+        <createTable tableName="permissions">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true"/>
+            </column>
+            <column name="code" type="VARCHAR(50)">
+                <constraints unique="true" nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(100)">
+                <constraints unique="true" nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP"
+                    defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="VARCHAR(255)" defaultValue="SYSTEM">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP"
+                    defaultValueComputed="CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP"/>
+            <column name="updated_by" type="VARCHAR(255)"/>
+            <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="20260512-create-user-role-table" author="thanh">
+        <createTable tableName="users_roles">
+            <column name="user_id" type="UUID">
+                <constraints nullable="false"
+                             foreignKeyName="fk_user_id"
+                             referencedTableName="users"
+                             referencedColumnNames="id"
+                             deleteCascade="true"/>
+            </column>
+            <column name="role_id" type="UUID">
+                <constraints nullable="false"
+                             foreignKeyName="fk_role_id"
+                             referencedTableName="roles"
+                             referencedColumnNames="id"
+                             deleteCascade="true"/>
+            </column>
+        </createTable>
+        <addPrimaryKey tableName="users_roles"
+                       columnNames="user_id, role_id"
+                       constraintName="pk_user_role"/>
+        <createIndex indexName="idx_users_roles_role_id" tableName="users_roles">
+            <column name="role_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="20260512-create-roles-permissions-table" author="thanh">
+        <createTable tableName="roles_permissions">
+            <column name="role_id" type="UUID">
+                <constraints nullable="false"
+                             foreignKeyName="fk_role_id"
+                             referencedTableName="roles"
+                             referencedColumnNames="id"
+                             deleteCascade="true"/>
+            </column>
+            <column name="permission_id" type="UUID">
+                <constraints nullable="false"
+                             foreignKeyName="fk_permission_id"
+                             referencedTableName="permissions"
+                             referencedColumnNames="id"
+                             deleteCascade="true"/>
+            </column>
+        </createTable>
+        <addPrimaryKey tableName="roles_permissions"
+                       columnNames="role_id, permission_id"
+                       constraintName="pk_role_permission"/>
+        <createIndex indexName="idx_roles_permissions_permission_id" tableName="roles_permissions">
+            <column name="permission_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="20260515-create-user-sessions-table" author="thanh">
+        <createTable tableName="user_sessions">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true"/>
+            </column>
+            <column name="user_id" type="UUID">
+                <constraints nullable="false"
+                             foreignKeyName="fk_user_id"
+                             referencedTableName="users"
+                             referencedColumnNames="id"/>
+            </column>
+            <column name="refresh_token_hash" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="parent_id" type="UUID"/>
+            <column name="expires_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="revoked_at" type="TIMESTAMP"/>
+            <column name="created_at" type="TIMESTAMP"
+                    defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="VARCHAR(255)" defaultValue="SYSTEM">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP"
+                    defaultValueComputed="CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP"/>
+            <column name="updated_by" type="VARCHAR(255)"/>
+            <column name="is_deleted" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+</databaseChangeLog>
+    
+    
+
+
+
+

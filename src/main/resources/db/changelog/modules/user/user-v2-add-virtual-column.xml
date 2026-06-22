@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.6.xsd">
+
+
+    <changeSet id="20260526-drop-old-unique" author="thanh">
+        <sql dbms="mariadb, mysql">
+            ALTER TABLE users DROP INDEX IF EXISTS username;
+            ALTER TABLE users DROP INDEX IF EXISTS email;
+            ALTER TABLE users DROP INDEX IF EXISTS phone_number;
+            ALTER TABLE users DROP INDEX IF EXISTS identity_number;
+
+        </sql>
+    </changeSet>
+
+    <changeSet id="20260526-add-virtual-columns" author="thanh">
+        <sql dbms="mariadb, mysql">
+            ALTER TABLE users ADD COLUMN active_email VARCHAR(255)
+            AS (IF(is_deleted = 0, email, NULL)) VIRTUAL;
+
+            ALTER TABLE users ADD COLUMN active_username VARCHAR(255)
+            AS (IF(is_deleted = 0, username, NULL)) VIRTUAL;
+
+            ALTER TABLE users ADD COLUMN active_phone_number VARCHAR(20)
+            AS (IF(is_deleted = 0, phone_number, NULL)) VIRTUAL;
+
+            ALTER TABLE users ADD COLUMN active_identity_number VARCHAR(255)
+            AS (IF(is_deleted = 0, identity_number, NULL)) VIRTUAL;
+        </sql>
+    </changeSet>
+
+    <changeSet id="20260526-add-unique-constraints" author="thanh">
+        <addUniqueConstraint tableName="users"
+                             columnNames="active_email"
+                             constraintName="uk_users_active_email"/>
+
+        <addUniqueConstraint tableName="users"
+                             columnNames="active_username"
+                             constraintName="uk_users_active_username"/>
+
+        <addUniqueConstraint tableName="users"
+                             columnNames="active_phone_number"
+                             constraintName="uk_users_active_phone_number"/>
+
+        <addUniqueConstraint tableName="users"
+                             columnNames="active_identity_number"
+                             constraintName="uk_users_active_identity_number"/>
+
+    </changeSet>
+</databaseChangeLog>
